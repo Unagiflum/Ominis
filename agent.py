@@ -300,19 +300,12 @@ class MonteCarloAgent:
     def _epsilon_restart_floor(self):
         return self.epsilon_min
 
-    def _both_decay_values_at_floor(self):
-        epsilon_at_floor = self.epsilon <= self._epsilon_restart_floor()
-        lr_at_floor = self.learning_rate <= self.learning_rate_end + self._learning_rate_floor_tolerance()
-        return epsilon_at_floor and lr_at_floor
+    def _epsilon_at_restart_floor(self):
+        return self.epsilon <= self._epsilon_restart_floor()
 
     def _apply_floor_restart_if_due(self):
-        if self._both_decay_values_at_floor():
-            self.floor_restart_batches_at_floor += 1
-        else:
+        if not self._epsilon_at_restart_floor():
             self.floor_restart_batches_at_floor = 0
-            return
-
-        if self.floor_restart_batches_at_floor < self.FLOOR_RESTART_BATCHES:
             return
 
         self.epsilon = min(self._epsilon_restart_floor() * self.FLOOR_RESTART_MULTIPLIER, self.EPSILON_MAX)

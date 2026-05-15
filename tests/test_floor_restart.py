@@ -6,7 +6,7 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from agent import MonteCarloAgent
 
 
-def test_floor_restart_bumps_epsilon_and_learning_rate_after_delay():
+def test_floor_restart_bumps_epsilon_and_learning_rate_when_epsilon_hits_floor():
     params = {
         "hl_size_idx": 0,
         "hl_count": 1,
@@ -14,7 +14,7 @@ def test_floor_restart_bumps_epsilon_and_learning_rate_after_delay():
         "epsilon_start": 0.01,
         "learning_rate_start": 0.001,
         "learning_rate_end": 0.0001,
-        "learning_rate_current": 0.0001,
+        "learning_rate_current": 0.0005,
     }
 
     csv_path = os.path.join("progress", "model-16-1.csv")
@@ -22,7 +22,6 @@ def test_floor_restart_bumps_epsilon_and_learning_rate_after_delay():
 
     try:
         agent = MonteCarloAgent(params)
-        agent.floor_restart_batches_at_floor = agent.FLOOR_RESTART_BATCHES - 1
 
         agent._apply_floor_restart_if_due()
 
@@ -57,8 +56,6 @@ def test_floor_restart_clamps_zero_epsilon_min_to_configured_floor():
         assert agent.epsilon_min == agent.EPSILON_MIN_NONZERO
         assert agent.epsilon == agent.EPSILON_MIN_NONZERO
 
-        agent.floor_restart_batches_at_floor = agent.FLOOR_RESTART_BATCHES - 1
-
         agent._apply_floor_restart_if_due()
 
         expected_epsilon = agent.EPSILON_MIN_NONZERO * agent.FLOOR_RESTART_MULTIPLIER
@@ -69,6 +66,6 @@ def test_floor_restart_clamps_zero_epsilon_min_to_configured_floor():
 
 
 if __name__ == "__main__":
-    test_floor_restart_bumps_epsilon_and_learning_rate_after_delay()
+    test_floor_restart_bumps_epsilon_and_learning_rate_when_epsilon_hits_floor()
     test_floor_restart_clamps_zero_epsilon_min_to_configured_floor()
     print("PASS: floor restart bumps epsilon and learning rate")
